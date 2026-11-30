@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Administração da Plataforma | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div>
+      <h1>Administração da Plataforma</h1>
+      <p class="muted">Monitoramento global de usuários, comerciantes, produtos e transações.</p>
+    </div>
+    <div class="btn-group">
+      <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline">Gerenciar Usuários</a>
+      <a href="{{ url_for('admin.manage_products') }}" class="btn btn-outline">Produtos & Categorias</a>
+      <a href="{{ url_for('admin.manage_orders') }}" class="btn btn-primary">Monitorar Pedidos</a>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="card kpi-card">
+      <span class="muted">Total de Usuários</span>
+      <strong class="kpi-value">{{ total_users }}</strong>
+      <small class="muted">{{ total_buyers }} compradores · {{ total_sellers }} vendedores</small>
+    </div>
+    <div class="card kpi-card">
+      <span class="muted">Produtos Cadastrados</span>
+      <strong class="kpi-value">{{ total_products }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span class="muted">Pedidos Realizados</span>
+      <strong class="kpi-value">{{ total_orders }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span class="muted">Volume Transacionado (GMV)</span>
+      <strong class="kpi-value text-success">R$ {{ "%.2f"|format(gmv) }}</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Últimos Pedidos na Plataforma</h3>
+    {% if recent_orders %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Comprador</th><th>Data</th><th>Valor Total</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td><strong>#{{ o.id }}</strong></td>
+            <td>{{ o.buyer.name }} ({{ o.buyer.email }})</td>
+            <td>{{ o.order_date.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td><strong>R$ {{ "%.2f"|format(o.total_amount) }}</strong></td>
+            <td><span class="status-badge">{{ o.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Nenhum pedido registrado ainda.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

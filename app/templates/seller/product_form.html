@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar Produto' if product else 'Novo Produto' }} | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section narrow-container">
+  <div class="section-header">
+    <div>
+      <h1>{{ 'Editar Produto' if product else 'Cadastrar Novo Produto' }}</h1>
+      <p class="muted">Preencha as informações de forma clara para atrair consumidores locais.</p>
+    </div>
+    <a href="{{ url_for('seller.dashboard') }}" class="btn btn-outline">Voltar ao Painel</a>
+  </div>
+
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('seller.edit_product', product_id=product.id) if product else url_for('seller.create_product') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-group">
+        <label for="name">Nome do Produto *</label>
+        <input type="text" id="name" name="name" value="{{ product.name if product else '' }}" required />
+      </div>
+
+      <div class="two-cols">
+        <div class="form-group">
+          <label for="category_id">Categoria *</label>
+          <select id="category_id" name="category_id" required>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if product and product.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="price">Preço de Venda (R$) *</label>
+          <input type="number" id="price" name="price" step="0.01" min="0.01" value="{{ '%.2f'|format(product.price) if product else '' }}" required />
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="form-group">
+          <label for="stock_quantity">Quantidade em Estoque *</label>
+          <input type="number" id="stock_quantity" name="stock_quantity" min="0" value="{{ product.stock_quantity if product else 10 }}" required />
+        </div>
+        <div class="form-group">
+          <label for="image_file">Enviar Foto (PNG, JPG, WEBP)</label>
+          <input type="file" id="image_file" name="image_file" accept=".png,.jpg,.jpeg,.webp" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="image_url">Ou informe o link (URL) da imagem</label>
+        <input type="url" id="image_url" name="image_url" value="{{ product.image_url if product else '' }}" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descrição Detalhada *</label>
+        <textarea id="description" name="description" rows="4" required>{{ product.description if product else '' }}</textarea>
+      </div>
+
+      {% if product %}
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" {% if product.is_active %}checked{% endif %} />
+        <span>Produto ativo e visível para compra no catálogo público</span>
+      </label>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary full-width">{{ 'Salvar Alterações' if product else 'Publicar Produto no Catálogo' }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

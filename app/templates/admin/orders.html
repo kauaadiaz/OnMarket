@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Monitoramento de Pedidos | Admin{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div><h1>Monitoramento Global de Pedidos</h1><p class="muted">Acompanhe todas as transações financeiras e status de entrega do Marketplace.</p></div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Voltar ao Dashboard</a>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr><th>Pedido</th><th>Comprador</th><th>Data</th><th>Total</th><th>Pagamento</th><th>Status Atual</th><th>Alterar Status</th></tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td><strong>#{{ o.id }}</strong></td>
+            <td>{{ o.buyer.name }}</td>
+            <td>{{ o.order_date.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td><strong>R$ {{ "%.2f"|format(o.total_amount) }}</strong></td>
+            <td>{% if o.payments %}{{ o.payments[0].payment_method }} · <strong>{{ o.payments[0].transaction_status }}</strong>{% else %}-{% endif %}</td>
+            <td><span class="status-badge">{{ o.status }}</span></td>
+            <td>
+              <form method="post" action="{{ url_for('admin.admin_update_order_status', order_id=o.id) }}" class="inline-qty-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <select name="status" class="select-sm">
+                  {% for st in valid_statuses %}<option value="{{ st }}" {% if o.status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Gerenciar Usuários | Admin{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div><h1>Gerenciamento de Usuários</h1><p class="muted">Controle contas de consumidores, vendedores e administradores.</p></div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Voltar ao Dashboard</a>
+  </div>
+
+  <div class="filter-pills mb-24">
+    <a href="{{ url_for('admin.manage_users') }}" class="pill {% if not role_filter %}active{% endif %}">Todos</a>
+    {% for r in valid_roles %}
+    <a href="{{ url_for('admin.manage_users', role=r) }}" class="pill {% if role_filter == r %}active{% endif %}">{{ r|capitalize }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Nome e Contato</th><th>Perfil (Role)</th><th>LGPD</th><th>Status</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>#{{ u.id }}</td>
+            <td><strong>{{ u.name }}</strong><small class="d-block muted">{{ u.email }} · {{ u.phone }}</small></td>
+            <td>
+              <form method="post" action="{{ url_for('admin.change_user_role', user_id=u.id) }}" class="inline-qty-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <select name="role" class="select-sm">
+                  {% for r in valid_roles %}<option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r|capitalize }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-secondary">Salvar</button>
+              </form>
+            </td>
+            <td><span class="tag">{{ 'Aceito' if u.lgpd_consent else 'Pendente' }}</span></td>
+            <td>{% if u.is_active_account %}<span class="status-badge status-pago">Ativa</span>{% else %}<span class="status-badge status-cancelado">Desativada</span>{% endif %}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline">{{ 'Desativar' if u.is_active_account else 'Ativar' }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

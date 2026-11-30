@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Finalizar Pedido | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div>
+      <h1>Finalização do Pedido</h1>
+      <p class="muted">Confirme seu endereço de entrega e escolha o método de pagamento seguro.</p>
+    </div>
+    <a href="{{ url_for('buyer.view_cart') }}" class="btn btn-outline">Voltar ao Carrinho</a>
+  </div>
+
+  <form method="post" action="{{ url_for('buyer.checkout') }}" class="cart-layout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div class="stack-col">
+      <div class="card">
+        <h3>1. Endereço de Entrega</h3>
+        <div class="form-group">
+          <label for="shipping_address">Endereço completo para recebimento</label>
+          <textarea id="shipping_address" name="shipping_address" rows="3" required>{{ current_user.address }}</textarea>
+        </div>
+        <p class="muted small-note">Prazo estimado: <strong>{{ shipping_info.estimated_days }} dia(s) útil(eis)</strong> ({{ shipping_info.modality }}).</p>
+      </div>
+
+      <div class="card">
+        <h3>2. Método de Pagamento</h3>
+        <div class="payment-options">
+          {% for method in payment_methods %}
+          <label class="payment-option-card">
+            <input type="radio" name="payment_method" value="{{ method }}" {% if loop.first %}checked{% endif %} required />
+            <div>
+              <strong>{{ method }}</strong>
+              <small class="d-block muted">
+                {% if method == 'Pix' %}Aprovação imediata via código Pix{% elif method == 'Boleto' %}Compensação em até 2 dias úteis{% else %}Processado via token seguro{% endif %}
+              </small>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="security-notice">
+          <strong>Segurança e LGPD:</strong> Esta plataforma nunca solicita ou armazena números completos de cartão de crédito ou código CVV em seu banco de dados.
+        </div>
+      </div>
+    </div>
+
+    <aside class="card summary-card">
+      <h3>Itens do Pedido ({{ cart_items|length }})</h3>
+      <ul class="checkout-items-list">
+        {% for item in cart_items %}
+        <li>
+          <span>{{ item.quantity }}x {{ item.product.name }}</span>
+          <strong>R$ {{ "%.2f"|format(item.subtotal) }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>R$ {{ "%.2f"|format(subtotal) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Frete</span>
+        <span>{% if shipping_info.shipping_cost == 0 %}Grátis{% else %}R$ {{ "%.2f"|format(shipping_info.shipping_cost) }}{% endif %}</span>
+      </div>
+      <div class="summary-total">
+        <span>Total a Pagar</span>
+        <strong>R$ {{ "%.2f"|format(grand_total) }}</strong>
+      </div>
+      <button type="submit" class="btn btn-primary full-width">Confirmar e Finalizar Compra</button>
+    </aside>
+  </form>
+</div>
+{% endblock %}

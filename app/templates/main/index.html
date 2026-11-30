@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Catálogo de Produtos Locais | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="hero">
+    <div>
+      <h1>Apoie Pequenos Empreendedores da Sua Região</h1>
+      <p>
+        Compre diretamente de comerciantes, artesãos e produtores locais com segurança,
+        transparência e preços justos em um único ambiente.
+      </p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat-box">
+        <strong>{{ active_sellers_count }}</strong>
+        <span>Empreendedores</span>
+      </div>
+      <div class="hero-stat-box">
+        <strong>{{ products|length }}</strong>
+        <span>Produtos</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra de Pesquisa e Ordenação -->
+  <form method="get" action="{{ url_for('main.index') }}" class="filter-bar">
+    <input
+      type="text"
+      name="q"
+      value="{{ search_query }}"
+      placeholder="Pesquisar mercadoria, categoria ou vendedor..."
+    />
+    {% if selected_category %}
+      <input type="hidden" name="categoria" value="{{ selected_category.id }}" />
+    {% endif %}
+    <select name="ordenar">
+      <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Mais recentes</option>
+      <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Menor preço</option>
+      <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Maior preço</option>
+      <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Ordem alfabética</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Buscar</button>
+    {% if search_query or selected_category %}
+      <a href="{{ url_for('main.index') }}" class="btn btn-outline">Limpar Filtros</a>
+    {% endif %}
+  </form>
+
+  <!-- Filtro Rápido por Categorias -->
+  <div class="filter-pills">
+    <a href="{{ url_for('main.index', q=search_query) }}" class="pill {% if not selected_category %}active{% endif %}">
+      Todas as Categorias
+    </a>
+    {% for cat in categories %}
+    <a
+      href="{{ url_for('main.index', categoria=cat.id, q=search_query, ordenar=sort_by) }}"
+      class="pill {% if selected_category and selected_category.id == cat.id %}active{% endif %}"
+    >
+      {{ cat.name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Grade de Produtos -->
+  <section class="page-section" style="padding-top: 8px;">
+    {% if products %}
+    <div class="products-grid">
+      {% for p in products %}
+      <article class="product-card">
+        <a href="{{ url_for('main.product_detail', product_id=p.id) }}">
+          <img src="{{ p.image_url }}" alt="{{ p.name }}" class="product-img" />
+        </a>
+        <div class="product-body">
+          <div class="product-meta">
+            <span class="tag">{{ p.category.name }}</span>
+            <span class="muted">Estoque: {{ p.stock_quantity }}</span>
+          </div>
+          <h3>
+            <a href="{{ url_for('main.product_detail', product_id=p.id) }}" style="color: inherit;">
+              {{ p.name }}
+            </a>
+          </h3>
+          <small class="muted">Vendido por: <strong>{{ p.seller.name }}</strong></small>
+          <p class="muted" style="font-size: 0.88rem;">
+            {{ p.description[:85] }}{% if p.description|length > 85 %}...{% endif %}
+          </p>
+        </div>
+        <div class="product-footer">
+          <span class="price">R$ {{ "%.2f"|format(p.price) }}</span>
+          <form method="post" action="{{ url_for('buyer.add_to_cart', product_id=p.id) }}" class="ajax-add-cart">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="quantity" value="1" />
+            <button type="submit" class="btn btn-sm btn-primary" {% if p.stock_quantity == 0 %}disabled{% endif %}>
+              {{ '+ Carrinho' if p.stock_quantity > 0 else 'Esgotado' }}
+            </button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <h3>Nenhum produto encontrado</h3>
+      <p class="muted">Tente buscar por outro termo ou remova os filtros aplicados.</p>
+      <a href="{{ url_for('main.index') }}" class="btn btn-primary">Ver Todos os Produtos</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

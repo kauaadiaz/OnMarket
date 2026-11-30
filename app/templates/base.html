@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Vitrine Local | Marketplace para Pequenos Empreendedores{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('main.index') }}" class="brand">
+        Vitrine Local <span class="brand-badge">Economia Local</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('main.index') }}">Catálogo</a>
+
+        {% set cart_qty = session.get('cart', {}).values()|sum if session.get('cart') else 0 %}
+        <a href="{{ url_for('buyer.view_cart') }}" class="cart-link">
+          Carrinho <span id="navbar-cart-count" class="cart-badge">{{ cart_qty }}</span>
+        </a>
+
+        {% if current_user.is_authenticated %}
+          {% if current_user.is_buyer() %}
+            <a href="{{ url_for('buyer.my_orders') }}">Minhas Compras</a>
+          {% endif %}
+
+          {% if current_user.is_seller() %}
+            <a href="{{ url_for('seller.dashboard') }}">Painel do Vendedor</a>
+            <a href="{{ url_for('seller.seller_orders') }}">Vendas</a>
+          {% endif %}
+
+          {% if current_user.is_admin() %}
+            <a href="{{ url_for('admin.dashboard') }}">Administração</a>
+          {% endif %}
+
+          <a href="{{ url_for('auth.profile') }}">Olá, {{ current_user.name.split()[0] }}</a>
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline">Sair</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline">Entrar</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-primary">Criar Conta</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container alerts-container">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Vitrine Local — Plataforma de Vendas Online em Flask</strong>
+        <p>Fortalecendo pequenos empreendedores, promovendo inclusão digital e movimentando o comércio local.</p>
+      </div>
+      <div>
+        <strong>Segurança & Privacidade (LGPD)</strong>
+        <p>Seus dados são protegidos e jamais armazenamos dados sensíveis de cartões.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lgpd-banner" class="lgpd-banner" style="display: none;">
+    <p>
+      <strong>Transparência e Proteção de Dados (LGPD):</strong> {{ lgpd_purpose }}
+    </p>
+    <button id="accept-lgpd-btn" class="btn btn-sm btn-primary">Entendi e Concordo</button>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

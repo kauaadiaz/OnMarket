@@ -1,0 +1,18 @@
+# Framework Web Principal
+Flask==3.0.3
+Werkzeug==3.0.4
+# Banco de Dados Relacional (MySQL) e ORM
+SQLAlchemy==2.0.35
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.7
+PyMySQL==1.1.1
+cryptography==43.0.1
+# Autenticação, Sessão e Segurança de Formulários (CSRF)
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+email-validator==2.2.0
+# Utilitários de Configuração e Ambiente
+python-dotenv==1.0.1
+# Testes Automatizados e Servidor de Produção (Etapa 5)
+pytest==8.3.3
+gunicorn==23.0.0

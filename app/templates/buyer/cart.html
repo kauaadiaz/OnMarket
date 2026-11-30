@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Meu Carrinho | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div>
+      <h1>Carrinho de Compras</h1>
+      <p class="muted">Revise os itens selecionados de pequenos empreendedores antes de finalizar.</p>
+    </div>
+    <a href="{{ url_for('main.index') }}" class="btn btn-outline">Continuar Comprando</a>
+  </div>
+
+  {% if cart_items %}
+  <div class="cart-layout">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Preço Unitário</th>
+              <th>Quantidade</th>
+              <th>Subtotal</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr>
+              <td>
+                <div class="product-mini">
+                  <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="thumb-sm" />
+                  <div>
+                    <a href="{{ url_for('main.product_detail', product_id=item.product.id) }}">
+                      <strong>{{ item.product.name }}</strong>
+                    </a>
+                    <small class="d-block muted">Vendedor: {{ item.product.seller.name }}</small>
+                    <small class="d-block muted">Disponível: {{ item.product.stock_quantity }} un.</small>
+                  </div>
+                </div>
+              </td>
+              <td>R$ {{ "%.2f"|format(item.product.price) }}</td>
+              <td>
+                <form method="post" action="{{ url_for('buyer.update_cart') }}" class="inline-qty-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="product_id" value="{{ item.product.id }}" />
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock_quantity }}" class="qty-input" />
+                  <button type="submit" class="btn btn-sm btn-secondary">Atualizar</button>
+                </form>
+              </td>
+              <td><strong>R$ {{ "%.2f"|format(item.subtotal) }}</strong></td>
+              <td>
+                <form method="post" action="{{ url_for('buyer.remove_from_cart', product_id=item.product.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-danger">Remover</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="card summary-card">
+      <h3>Resumo do Pedido</h3>
+      <div class="summary-row">
+        <span>Subtotal dos produtos</span>
+        <span>R$ {{ "%.2f"|format(subtotal) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Entrega ({{ shipping_info.modality }})</span>
+        <span>
+          {% if shipping_info.shipping_cost == 0 %}
+            <strong class="text-success">Grátis</strong>
+          {% else %}
+            R$ {{ "%.2f"|format(shipping_info.shipping_cost) }}
+          {% endif %}
+        </span>
+      </div>
+      <div class="summary-total">
+        <span>Total Geral</span>
+        <strong>R$ {{ "%.2f"|format(grand_total) }}</strong>
+      </div>
+      <p class="muted small-note">Compras acima de R$ 150,00 ganham frete local gratuito.</p>
+      <a href="{{ url_for('buyer.checkout') }}" class="btn btn-primary full-width">Prosseguir para Finalização</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="card empty-state">
+    <h3>Seu carrinho está vazio</h3>
+    <p class="muted">Explore o catálogo e apoie os pequenos comerciantes da sua região.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Ver Produtos Disponíveis</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

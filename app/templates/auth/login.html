@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Entrar | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section narrow-container">
+  <div class="card">
+    <h1>Entrar na Plataforma</h1>
+    <p class="muted mb-24">Acesse sua conta de Consumidor, Vendedor ou Administrador.</p>
+
+    <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" required placeholder="seuemail@exemplo.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Senha</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••" />
+      </div>
+
+      <label class="checkbox-label">
+        <input type="checkbox" name="remember" />
+        <span>Manter minha sessão conectada por 7 dias</span>
+      </label>
+
+      <button type="submit" class="btn btn-primary full-width">Entrar</button>
+    </form>
+
+    <p class="small-note muted">
+      Ainda não possui conta? <a href="{{ url_for('auth.register') }}">Cadastre-se gratuitamente</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

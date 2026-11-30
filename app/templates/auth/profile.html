@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Meu Perfil | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section narrow-container">
+  <div class="card">
+    <div class="section-header">
+      <div>
+        <h1>Meus Dados Cadastrais</h1>
+        <p class="muted">Perfil ativo: <strong>{{ current_user.role|capitalize }}</strong> · {{ current_user.email }}</p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.profile') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-group">
+        <label for="name">Nome</label>
+        <input type="text" id="name" name="name" value="{{ current_user.name }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Telefone</label>
+        <input type="text" id="phone" name="phone" value="{{ current_user.phone }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="address">Endereço</label>
+        <textarea id="address" name="address" rows="3" required>{{ current_user.address }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="new_password">Nova Senha (deixe em branco se não quiser alterar)</label>
+        <input type="password" id="new_password" name="new_password" minlength="6" placeholder="Opcional" />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

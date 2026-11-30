@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Painel do Vendedor | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div>
+      <h1>Painel do Empreendedor</h1>
+      <p class="muted">Gerencie seus produtos, atualize preços, controle o estoque e acompanhe suas vendas.</p>
+    </div>
+    <div class="btn-group">
+      <a href="{{ url_for('seller.seller_orders') }}" class="btn btn-outline">Pedidos Recebidos ({{ metrics.unique_orders_count }})</a>
+      <a href="{{ url_for('seller.create_product') }}" class="btn btn-primary">+ Cadastrar Novo Produto</a>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="card kpi-card">
+      <span class="muted">Faturamento Total</span>
+      <strong class="kpi-value text-success">R$ {{ "%.2f"|format(metrics.total_revenue) }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span class="muted">Unidades Vendidas</span>
+      <strong class="kpi-value">{{ metrics.total_units_sold }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span class="muted">Ticket Médio</span>
+      <strong class="kpi-value">R$ {{ "%.2f"|format(metrics.average_ticket) }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span class="muted">Produtos com Estoque Baixo</span>
+      <strong class="kpi-value {% if metrics.low_stock_count > 0 %}text-danger{% endif %}">{{ metrics.low_stock_count }}</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Meus Produtos Cadastrados ({{ products|length }})</h3>
+    {% if products %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th>Preço Atual</th>
+            <th>Controle Rápido de Estoque</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td>
+              <div class="product-mini">
+                <img src="{{ p.image_url }}" alt="{{ p.name }}" class="thumb-sm" />
+                <div>
+                  <strong>{{ p.name }}</strong>
+                  <small class="d-block muted">{{ p.description[:60] }}{% if p.description|length > 60 %}...{% endif %}</small>
+                </div>
+              </div>
+            </td>
+            <td><span class="tag">{{ p.category.name }}</span></td>
+            <td><strong>R$ {{ "%.2f"|format(p.price) }}</strong></td>
+            <td>
+              <form method="post" action="{{ url_for('seller.update_stock', product_id=p.id) }}" class="inline-qty-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="number" name="stock_quantity" value="{{ p.stock_quantity }}" min="0" class="qty-input" />
+                <button type="submit" class="btn btn-sm btn-secondary">Salvar</button>
+              </form>
+            </td>
+            <td>
+              {% if not p.is_active %}<span class="status-badge status-cancelado">Pausado</span>
+              {% elif p.stock_quantity == 0 %}<span class="status-badge status-pendente">Esgotado</span>
+              {% else %}<span class="status-badge status-pago">Ativo</span>{% endif %}
+            </td>
+            <td><a href="{{ url_for('seller.edit_product', product_id=p.id) }}" class="btn btn-sm btn-outline">Editar</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p class="muted">Você ainda não cadastrou nenhum produto na vitrine.</p>
+      <a href="{{ url_for('seller.create_product') }}" class="btn btn-primary">Cadastrar Meu Primeiro Produto</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

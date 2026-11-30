@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Pedidos Recebidos | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div>
+      <h1>Pedidos Recebidos</h1>
+      <p class="muted">Acompanhe as compras realizadas pelos consumidores e atualize o status de envio.</p>
+    </div>
+    <a href="{{ url_for('seller.dashboard') }}" class="btn btn-outline">Voltar ao Painel</a>
+  </div>
+
+  <div class="card">
+    {% if seller_items %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Data</th>
+            <th>Comprador e Endereço</th>
+            <th>Produto Vendido</th>
+            <th>Qtd</th>
+            <th>Valor Recebido</th>
+            <th>Status Logístico</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in seller_items %}
+          <tr>
+            <td><strong>#{{ item.order.id }}</strong></td>
+            <td>{{ item.order.order_date.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>
+              <strong>{{ item.order.buyer.name }}</strong>
+              <small class="d-block muted">{{ item.order.buyer.phone }}</small>
+              <small class="d-block muted">{{ item.order.shipping_address }}</small>
+            </td>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.quantity }} un.</td>
+            <td><strong>R$ {{ "%.2f"|format(item.subtotal) }}</strong></td>
+            <td>
+              <form method="post" action="{{ url_for('seller.update_order_shipping_status', order_id=item.order.id) }}" class="inline-qty-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <select name="status" class="select-sm">
+                  <option value="Em separação" {% if item.order.status == 'Em separação' %}selected{% endif %}>Em separação</option>
+                  <option value="Enviado" {% if item.order.status == 'Enviado' %}selected{% endif %}>Enviado</option>
+                  <option value="Entregue" {% if item.order.status == 'Entregue' %}selected{% endif %}>Entregue</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Atualizar</button>
+              </form>
+              <small class="d-block muted mt-4">Atual: {{ item.order.status }}</small>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p class="muted">Nenhum pedido recebido para os seus produtos até o momento.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

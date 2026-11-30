@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Controle de Produtos e Categorias | Admin{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div><h1>Produtos e Categorias</h1><p class="muted">Adicione novos segmentos de mercado e modere os itens publicados.</p></div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Voltar ao Dashboard</a>
+  </div>
+
+  <div class="card mb-24">
+    <h3>Adicionar Nova Categoria</h3>
+    <form method="post" action="{{ url_for('admin.create_category') }}" class="filter-bar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="text" name="name" placeholder="Nome da categoria (ex.: Artesanato)" required />
+      <input type="text" name="description" placeholder="Descrição breve do segmento..." />
+      <button type="submit" class="btn btn-primary">Criar Categoria</button>
+    </form>
+    <div class="filter-pills">{% for c in categories %}<span class="tag">{{ c.name }}</span>{% endfor %}</div>
+  </div>
+
+  <div class="card">
+    <h3>Todos os Produtos Cadastrados ({{ products|length }})</h3>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Produto</th><th>Vendedor</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Visibilidade</th><th>Moderação</th></tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td>#{{ p.id }}</td>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ p.seller.name }}</td>
+            <td>{{ p.category.name }}</td>
+            <td>R$ {{ "%.2f"|format(p.price) }}</td>
+            <td>{{ p.stock_quantity }} un.</td>
+            <td>{% if p.is_active %}<span class="status-badge status-pago">Visível</span>{% else %}<span class="status-badge status-cancelado">Oculto</span>{% endif %}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin.toggle_product_visibility', product_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline">{{ 'Ocultar' if p.is_active else 'Reativar' }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Criar Conta | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section narrow-container">
+  <div class="card">
+    <h1>Criar Nova Conta</h1>
+    <p class="muted mb-24">Escolha se deseja comprar produtos locais ou abrir sua vitrine como empreendedor.</p>
+
+    <form method="post" action="{{ url_for('auth.register') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="form-group">
+        <label for="role">Como deseja utilizar a plataforma? *</label>
+        <select id="role" name="role" required>
+          <option value="comprador">Sou Consumidor (Quero pesquisar e comprar produtos)</option>
+          <option value="vendedor">Sou Empreendedor / Vendedor (Quero cadastrar e vender meus produtos)</option>
+        </select>
+      </div>
+
+      <div class="two-cols">
+        <div class="form-group">
+          <label for="name">Nome Completo ou Nome da Loja *</label>
+          <input type="text" id="name" name="name" required placeholder="Ex.: Ana Paula / Ateliê da Ana" />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Telefone / WhatsApp *</label>
+          <input type="text" id="phone" name="phone" required placeholder="(11) 99999-9999" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail *</label>
+        <input type="email" id="email" name="email" required placeholder="seuemail@exemplo.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="address">Endereço Completo (para entregas e identificação) *</label>
+        <input type="text" id="address" name="address" required placeholder="Rua, número, bairro, cidade - UF" />
+      </div>
+
+      <div class="two-cols">
+        <div class="form-group">
+          <label for="password">Senha (mínimo 6 caracteres) *</label>
+          <input type="password" id="password" name="password" minlength="6" required />
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password">Confirmar Senha *</label>
+          <input type="password" id="confirm_password" name="confirm_password" minlength="6" required />
+        </div>
+      </div>
+
+      <div class="lgpd-box">
+        <strong>Transparência e Lei Geral de Proteção de Dados (LGPD):</strong>
+        <p class="mt-4">{{ lgpd_purpose }}</p>
+        <label class="checkbox-label mt-4">
+          <input type="checkbox" name="lgpd_consent" required />
+          <span>Li e concordo com o tratamento dos meus dados pessoais conforme a LGPD.</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary full-width">Concluir Cadastro</button>
+    </form>
+
+    <p class="small-note muted">
+      Já possui cadastro? <a href="{{ url_for('auth.login') }}">Faça login aqui</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

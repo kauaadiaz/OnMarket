@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Minhas Compras | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div>
+      <h1>Minhas Compras</h1>
+      <p class="muted">Acompanhe o status, o pagamento e a entrega de todos os seus pedidos.</p>
+    </div>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Explorar Catálogo</a>
+  </div>
+
+  {% if orders_data %}
+  <div class="stack-col">
+    {% for entry in orders_data %}
+    {% set order = entry.order %}
+    <article class="card order-card">
+      <div class="order-header">
+        <div>
+          <h3>Pedido #{{ order.id }}</h3>
+          <small class="muted">Realizado em {{ order.order_date.strftime('%d/%m/%Y às %H:%M') }} · Rastreio: <strong>{{ order.tracking_code or 'Aguardando' }}</strong></small>
+        </div>
+        <div class="order-badges">
+          <span class="status-badge status-{{ order.status|lower|replace(' ', '-') }}">{{ order.status }}</span>
+          <strong class="price">R$ {{ "%.2f"|format(order.total_amount) }}</strong>
+        </div>
+      </div>
+
+      <div class="timeline-bar">
+        {% for step in entry.timeline %}
+        <div class="timeline-step {% if step.done %}done{% endif %}">
+          <span class="dot"></span>
+          <small>{{ step.step }}</small>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Vendedor</th>
+              <th>Qtd</th>
+              <th>Preço na Compra</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items %}
+            <tr>
+              <td>{{ item.product.name if item.product else 'Produto removido' }}</td>
+              <td>{{ item.product.seller.name if item.product and item.product.seller else '-' }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>R$ {{ "%.2f"|format(item.unit_price_at_purchase) }}</td>
+              <td><strong>R$ {{ "%.2f"|format(item.subtotal) }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="order-footer">
+        <div class="muted small-note">
+          <strong>Entrega em:</strong> {{ order.shipping_address }}
+          {% if order.payments %}· <strong>Pagamento:</strong> {{ order.payments[0].payment_method }} ({{ order.payments[0].transaction_status }}){% endif %}
+        </div>
+        {% if order.status in ('Pago', 'Em separação', 'Enviado') %}
+        <form method="post" action="{{ url_for('buyer.confirm_delivery', order_id=order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-sm btn-primary">Confirmar Recebimento</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty-state">
+    <h3>Você ainda não realizou nenhuma compra</h3>
+    <p class="muted">Descubra produtos artesanais, roupas, alimentos e eletrônicos de empreendedores locais.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Ir para a Vitrine</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

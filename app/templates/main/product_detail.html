@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | Vitrine Local{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+  <div class="mb-24">
+    <a href="{{ url_for('main.index') }}" class="btn btn-sm btn-outline">&larr; Voltar ao Catálogo</a>
+  </div>
+
+  <div class="card detail-grid mb-24">
+    <div>
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="detail-img" />
+    </div>
+
+    <div class="stack-col">
+      <div>
+        <span class="tag">{{ product.category.name }}</span>
+        <h1 style="margin-top: 8px; font-size: 1.8rem;">{{ product.name }}</h1>
+        <p class="muted">
+          Comerciante / Vendedor responsável: <strong>{{ product.seller.name }}</strong>
+        </p>
+      </div>
+
+      <div class="price" style="font-size: 2rem;">
+        R$ {{ "%.2f"|format(product.price) }}
+      </div>
+
+      <p>{{ product.description }}</p>
+
+      <div>
+        {% if product.stock_quantity > 0 %}
+          <span class="status-badge status-pago">Em estoque ({{ product.stock_quantity }} unidades disponíveis)</span>
+        {% else %}
+          <span class="status-badge status-cancelado">Produto Esgotado</span>
+        {% endif %}
+      </div>
+
+      {% if product.stock_quantity > 0 %}
+      <form method="post" action="{{ url_for('buyer.add_to_cart', product_id=product.id) }}" class="inline-qty-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label for="quantity"><strong>Quantidade:</strong></label>
+        <input
+          type="number"
+          id="quantity"
+          name="quantity"
+          value="1"
+          min="1"
+          max="{{ product.stock_quantity }}"
+          class="qty-input"
+        />
+        <button type="submit" class="btn btn-primary">Adicionar ao Carrinho</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Avaliações de Consumidores (Expansão #3) -->
+  <div class="card mb-24">
+    <h3>Avaliações dos Consumidores ({{ review_data.count }} · Nota média: {{ review_data.average }}/5.0)</h3>
+
+    {% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('main.add_product_review', product_id=product.id) }}" class="filter-bar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <select name="rating">
+        <option value="5">5 Estrelas - Excelente</option>
+        <option value="4">4 Estrelas - Muito bom</option>
+        <option value="3">3 Estrelas - Bom</option>
+        <option value="2">2 Estrelas - Regular</option>
+        <option value="1">1 Estrela - Ruim</option>
+      </select>
+      <input type="text" name="comment" placeholder="Compartilhe sua experiência com este produto local..." required />
+      <button type="submit" class="btn btn-primary">Enviar Avaliação</button>
+    </form>
+    {% endif %}
+
+    {% if review_data.reviews %}
+      <div class="stack-col" style="gap: 10px; margin-top: 12px;">
+        {% for rev in review_data.reviews %}
+        <div style="border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+          <strong>{{ rev.user_name }}</strong> · <span class="tag">{{ rev.rating }}/5 ★</span>
+          <small class="muted">em {{ rev.created_at }}</small>
+          <p class="mt-4">{{ rev.comment }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted mt-4">Ainda não há comentários para este produto. Seja o primeiro a avaliar!</p>
+    {% endif %}
+  </div>
+
+  <!-- Produtos Similares (Expansão #4 - Motor de Recomendações) -->
+  {% if related_products %}
+  <div>
+    <h3 class="mb-24">Outros Produtos Locais que Você Pode Gostar</h3>
+    <div class="products-grid">
+      {% for rp in related_products %}
+      <article class="product-card">
+        <a href="{{ url_for('main.product_detail', product_id=rp.id) }}">
+          <img src="{{ rp.image_url }}" alt="{{ rp.name }}" class="product-img" />
+        </a>
+        <div class="product-body">
+          <span class="tag">{{ rp.category.name }}</span>
+          <h4><a href="{{ url_for('main.product_detail', product_id=rp.id) }}" style="color: inherit;">{{ rp.name }}</a></h4>
+          <span class="price">R$ {{ "%.2f"|format(rp.price) }}</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

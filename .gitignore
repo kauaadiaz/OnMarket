@@ -1,1 +1,32 @@
+# Ambiente virtual Python (pesado, cada máquina cria o seu)
+.venv/
+venv/
+env/
+
+# Arquivos compilados e cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+
+# SEGURANÇA: Senhas, chaves secretas e conexão do banco MySQL
 .env
+*.env
+
+# Bancos de dados locais de teste (SQLite) e backups MySQL
+*.db
+*.sqlite
+*.sqlite3
+backups_mysql/
+*.sql.gz
+backup_mysql.sh
+
+# Uploads de imagens enviadas pelos vendedores durante o uso
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Arquivos do VS Code e do Sistema Operacional
+.vscode/
+.DS_Store
+Thumbs.db
