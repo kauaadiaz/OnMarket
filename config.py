@@ -22,7 +22,10 @@ class Config:
     }
 
     # Upload de Imagens dos Produtos
-    UPLOAD_FOLDER = os.path.join(basedir, "app", "static", "uploads")
+    UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER") or (
+    "/tmp/uploads" if os.environ.get("VERCEL")
+    else os.path.join(basedir, "app", "static", "uploads")
+)
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # Máximo 5MB por foto
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
