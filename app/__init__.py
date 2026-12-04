@@ -21,8 +21,17 @@ def create_app(config_name: str = None) -> Flask:
     if config_name is None:
         config_name = os.environ.get("FLASK_ENV", "default")
 
-    app = Flask(__name__)
-    app.config.from_object(config_by_name.get(config_name, config_by_name["default"]))
+
+    app_kwargs = {}
+
+    if os.environ.get("VERCEL"):
+        app_kwargs["instance_path"] = "/tmp/instance"
+
+    app = Flask(__name__, **app_kwargs)
+    app.config.from_object(
+        config_by_name.get(config_name, config_by_name["default"])
+    )
+
 
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
