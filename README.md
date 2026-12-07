@@ -1,6 +1,6 @@
 # OnMarket - Marketplace com Flask
 
-OnMarket é uma plataforma de vendas online desenvolvida em Python com Flask. O projeto permite que compradores encontrem e comprem produtos, vendedores gerenciem seu catálogo e pedidos, e administradores moderem usuários e operações da plataforma.
+OnMarket é uma plataforma de vendas online para pequenas empresas desenvolvida em Python com Flask. O projeto permite que compradores encontrem e comprem produtos, vendedores gerenciem seu catálogo e pedidos, e administradores moderem usuários e operações da plataforma.
 
 ## Funcionalidades
 
